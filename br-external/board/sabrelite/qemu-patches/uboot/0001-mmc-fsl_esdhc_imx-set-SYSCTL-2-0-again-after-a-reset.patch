@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ilker Topal <itopall@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 09:00:03 +0000
+Subject: [PATCH] mmc: fsl_esdhc_imx: set SYSCTL[2:0] again after a reset
+
+On uSDHC the clocks are controlled through VENDORSPEC and the driver
+leaves the low bits of SYSCTL alone. It relies on them being set after a
+software reset. Where the reset clears them, as QEMU's model of the
+controller does, no command reaches the card and it is not detected:
+
+  => mmc info; echo $?
+  1
+
+Linux turns the same bits on after each reset for this reason, see
+esdhc_writeb_le() in drivers/mmc/host/sdhci-esdhc-imx.c. Do the same.
+
+Found and tested with QEMU 8.2 (sabrelite machine) only. Not sent
+upstream.
+---
+ drivers/mmc/fsl_esdhc_imx.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/drivers/mmc/fsl_esdhc_imx.c b/drivers/mmc/fsl_esdhc_imx.c
+index 926113f..16d5b22 100644
+--- a/drivers/mmc/fsl_esdhc_imx.c
++++ b/drivers/mmc/fsl_esdhc_imx.c
+@@ -991,6 +991,9 @@ static int esdhc_init_common(struct fsl_esdhc_priv *priv, struct mmc *mmc)
+ 	}
+ 
+ 	if (IS_ENABLED(CONFIG_FSL_USDHC)) {
++		/* RSTA may clear SYSCTL[2:0], without them no command is sent */
++		esdhc_setbits32(&regs->sysctl,
++				SYSCTL_PEREN | SYSCTL_HCKEN | SYSCTL_IPGEN);
+ 		/* RSTA doesn't reset MMC_BOOT register, so manually reset it */
+ 		esdhc_write32(&regs->mmcboot, 0x0);
+ 		/* Reset MIX_CTRL and CLK_TUNE_CTRL_STATUS regs to 0 */

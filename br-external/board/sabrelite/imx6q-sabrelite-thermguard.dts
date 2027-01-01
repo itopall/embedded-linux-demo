@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-2.0-only OR X11
+/* SABRE Lite with a thermal guard on I2C3. */
+
+#include "nxp/imx/imx6q-sabrelite.dts"
+
+/ {
+	model = "SABRE Lite with thermal guard";
+};
+
+&i2c3 {
+	temperature-sensor@48 {
+		compatible = "itopall,thermguard";
+		reg = <0x48>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_thermguard>;
+		cutout-gpios = <&gpio1 4 GPIO_ACTIVE_HIGH>;
+		itopall,trip-millicelsius = <80000>;
+		itopall,release-millicelsius = <75000>;
+		itopall,poll-interval-ms = <500>;
+	};
+};
+
+&iomuxc {
+	imx6q-sabrelite {
+		pinctrl_thermguard: thermguardgrp {
+			fsl,pins = <
+				/* 100k pull-up: the load is off while nobody drives the pin */
+				MX6QDL_PAD_GPIO_4__GPIO1_IO04	0x1b0b0
+			>;
+		};
+	};
+};

@@ -1,0 +1,24 @@
+# Needed by the driver and its tests
+CONFIG_I2C_CHARDEV=y
+CONFIG_HWMON=y
+CONFIG_KUNIT=m
+CONFIG_DEVTMPFS_MOUNT=y
+CONFIG_DEBUG_FS=y
+CONFIG_PM_DEBUG=y
+CONFIG_PM_ADVANCED_DEBUG=y
+
+# Not on this image: shorter build, smaller kernel
+# CONFIG_DRM is not set
+# CONFIG_FB is not set
+# CONFIG_MEDIA_SUPPORT is not set
+# CONFIG_SOUND is not set
+# CONFIG_WLAN is not set
+# CONFIG_BT is not set
+# CONFIG_USB_SUPPORT is not set
+# CONFIG_INPUT_TOUCHSCREEN is not set
+# CONFIG_NFS_FS is not set
+# CONFIG_MTD_UBI is not set
+# CONFIG_ATA is not set
+# CONFIG_IIO is not set
+# CONFIG_STAGING is not set
+# CONFIG_ARCH_MULTI_V6 is not set

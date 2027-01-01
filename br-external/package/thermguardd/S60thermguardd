@@ -1,0 +1,45 @@
+#!/bin/sh
+DAEMON="thermguardd"
+PIDFILE="/var/run/$DAEMON.pid"
+THERMGUARDD_ARGS=""
+
+# shellcheck source=/dev/null
+[ -r "/etc/default/$DAEMON" ] && . "/etc/default/$DAEMON"
+
+start() {
+	printf 'Starting %s: ' "$DAEMON"
+	# shellcheck disable=SC2086 # the arguments have to be split
+	start-stop-daemon -S -q -b -m -p "$PIDFILE" -c "$DAEMON" \
+		-x "/usr/sbin/$DAEMON" -- $THERMGUARDD_ARGS
+	status=$?
+	[ "$status" -eq 0 ] && echo "OK" || echo "FAIL"
+	return "$status"
+}
+
+stop() {
+	printf 'Stopping %s: ' "$DAEMON"
+	start-stop-daemon -K -q -p "$PIDFILE"
+	status=$?
+	if [ "$status" -eq 0 ]; then
+		while start-stop-daemon -K -t -q -p "$PIDFILE" 2>/dev/null; do
+			sleep 0.1
+		done
+		rm -f "$PIDFILE"
+		echo "OK"
+	else
+		echo "FAIL"
+	fi
+	return "$status"
+}
+
+case "$1" in
+start | stop) "$1" ;;
+restart)
+	stop
+	start
+	;;
+*)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+	;;
+esac

@@ -1,0 +1,56 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+rootdir: .
+collecting ... collected 26 items
+
+tests/test_image.py::test_boots_through_uboot PASSED                     [  3%]
+tests/test_image.py::test_root_is_read_only PASSED                       [  7%]
+tests/test_image.py::test_driver_probes_from_device_tree PASSED          [ 11%]
+tests/test_image.py::test_reading_follows_sensor[25-25000] PASSED        [ 15%]
+tests/test_image.py::test_reading_follows_sensor[0-0] PASSED             [ 19%]
+tests/test_image.py::test_reading_follows_sensor[-10--10000] PASSED      [ 23%]
+tests/test_image.py::test_reading_follows_sensor[-0.25--250] PASSED      [ 26%]
+tests/test_image.py::test_reading_follows_sensor[60.5-60500] PASSED      [ 30%]
+tests/test_image.py::test_reading_follows_sensor[60.03-60000] PASSED     [ 34%]
+tests/test_image.py::test_cutout_with_hysteresis PASSED                  [ 38%]
+tests/test_image.py::test_limits_reach_the_chip PASSED                   [ 42%]
+tests/test_image.py::test_bad_limits_are_refused[temp1_max-75000] PASSED [ 46%]
+tests/test_image.py::test_bad_limits_are_refused[temp1_max-125001] PASSED [ 50%]
+tests/test_image.py::test_bad_limits_are_refused[temp1_max_hyst-80000] PASSED [ 53%]
+tests/test_image.py::test_bad_limits_are_refused[temp1_max_hyst--55001] PASSED [ 57%]
+tests/test_image.py::test_bad_limits_are_refused[temp1_max-hot] PASSED   [ 61%]
+tests/test_image.py::test_mqtt_reports_the_trip PASSED                   [ 65%]
+tests/test_image.py::test_mqtt_survives_a_broker_restart PASSED          [ 69%]
+tests/test_image.py::test_guard_works_without_user_space PASSED          [ 73%]
+tests/test_image.py::test_sleep_keeps_the_load_off PASSED                [ 76%]
+tests/test_image.py::test_unbind_leaves_the_load_off PASSED              [ 80%]
+tests/test_image.py::test_removal_under_load PASSED                      [ 84%]
+tests/test_image.py::test_module_can_be_reloaded PASSED                  [ 88%]
+tests/test_image.py::test_kunit PASSED                                   [ 92%]
+tests/test_image.py::test_kernel_log_is_clean PASSED                     [ 96%]
+tests/test_image.py::test_reboots_from_sd_card PASSED                    [100%]
+
+============================= slowest 5 durations ==============================
+72.25s call     tests/test_image.py::test_reboots_from_sd_card
+38.51s call     tests/test_image.py::test_boots_through_uboot
+18.09s call     tests/test_image.py::test_reading_follows_sensor[0-0]
+11.51s call     tests/test_image.py::test_module_can_be_reloaded
+6.07s call     tests/test_image.py::test_sleep_keeps_the_load_off
+======================== 26 passed in 168.28s (0:02:48) ========================
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+rootdir: .
+collecting ... collected 5 items
+
+tests/test_sensor_loss.py::test_no_sensor_at_boot PASSED                 [ 20%]
+tests/test_sensor_loss.py::test_sensor_appears PASSED                    [ 40%]
+tests/test_sensor_loss.py::test_wire_breaks PASSED                       [ 60%]
+tests/test_sensor_loss.py::test_wire_is_repaired PASSED                  [ 80%]
+tests/test_sensor_loss.py::test_short_disturbance_is_ignored PASSED      [100%]
+
+============================= slowest 3 durations ==============================
+40.00s call     tests/test_sensor_loss.py::test_no_sensor_at_boot
+8.78s call     tests/test_sensor_loss.py::test_short_disturbance_is_ignored
+3.45s call     tests/test_sensor_loss.py::test_sensor_appears
+============================== 5 passed in 55.32s ==============================

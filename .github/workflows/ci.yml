@@ -1,0 +1,78 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  KERNEL: "6.12.119"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck flex bison \
+            libssl-dev libelf-dev gcc-arm-linux-gnueabihf
+          python3 -m venv ~/venv
+          ~/venv/bin/pip install dtschema yamllint
+          echo ~/venv/bin >> "$GITHUB_PATH"
+      - name: Daemon unit tests
+        run: make unit
+      - name: Shell scripts
+        run: shellcheck br-external/board/sabrelite/post-image.sh br-external/package/thermguardd/S60thermguardd
+      - name: Fetch the kernel
+        run: |
+          curl -sSfL "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$KERNEL.tar.xz" | tar xJ
+          mv "linux-$KERNEL" kernel
+      - name: Kernel coding style
+        run: kernel/scripts/checkpatch.pl --no-tree --strict --no-signoff -f driver/*.c driver/*.h
+      - name: Device tree binding
+        run: |
+          cp driver/bindings/itopall,thermguard.yaml kernel/Documentation/devicetree/bindings/hwmon/
+          export ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf-
+          make -C kernel -s imx_v6_v7_defconfig
+          make -C kernel dt_binding_check DT_SCHEMA_FILES=itopall,thermguard.yaml
+
+  # Builds a toolchain and a kernel, so it only runs when started by hand.
+  image:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-arm qemu-utils \
+            python3-pytest libssl-dev libgnutls28-dev
+      - uses: actions/cache@v4
+        with:
+          path: buildroot/dl
+          key: dl-${{ hashFiles('Makefile', 'br-external/configs/*') }}
+      - name: Build
+        run: |
+          # The cache has created buildroot/, git wants an empty folder.
+          if [ -d buildroot ]; then mv buildroot cached; fi
+          make source
+          if [ -d cached/dl ]; then mv cached/dl buildroot/dl; fi
+          make image
+      - name: Test on the emulated board
+        run: |
+          mkdir -p logs
+          LOGS=logs make test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: image-and-logs
+          path: |
+            logs
+            output/images/sdcard.img
+            output/images/u-boot.bin

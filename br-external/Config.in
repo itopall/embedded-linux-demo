@@ -1,0 +1,2 @@
+source "$BR2_EXTERNAL_THERMGUARD_PATH/package/thermguard/Config.in"
+source "$BR2_EXTERNAL_THERMGUARD_PATH/package/thermguardd/Config.in"

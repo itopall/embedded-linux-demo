@@ -1,0 +1,10 @@
+config BR2_PACKAGE_THERMGUARD
+	bool "thermguard"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Kernel driver for the thermal guard: TMP105 sensor with a
+	  cut-out output. With CONFIG_KUNIT the unit tests are built
+	  as a second module.
+
+comment "thermguard needs a Linux kernel to be built"
+	depends on !BR2_LINUX_KERNEL

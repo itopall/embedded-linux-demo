@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/hwmon/itopall,thermguard.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Thermal guard, TMP105 sensor with a cut-out output
+
+maintainers:
+  - Ilker Topal <itopall@users.noreply.github.com>
+
+description:
+  A TMP105 compatible temperature sensor next to a relay or load switch that
+  cuts the supply of a heat source. The switch is driven by a GPIO of the SoC.
+
+properties:
+  compatible:
+    const: itopall,thermguard
+
+  reg:
+    maxItems: 1
+
+  cutout-gpios:
+    maxItems: 1
+    description: Output that cuts the load off while it is asserted.
+
+  itopall,trip-millicelsius:
+    minimum: -54999
+    maximum: 125000
+    default: 80000
+    description: The load is cut off at this temperature and above.
+
+  itopall,release-millicelsius:
+    minimum: -55000
+    maximum: 124999
+    default: 75000
+    description:
+      The load is switched on again at this temperature and below. Has to be
+      lower than the trip temperature.
+
+  itopall,poll-interval-ms:
+    minimum: 300
+    maximum: 60000
+    default: 1000
+    description: Time between two temperature readings.
+
+required:
+  - compatible
+  - reg
+  - cutout-gpios
+
+additionalProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/gpio/gpio.h>
+
+    i2c {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        temperature-sensor@48 {
+            compatible = "itopall,thermguard";
+            reg = <0x48>;
+            cutout-gpios = <&gpio1 4 GPIO_ACTIVE_HIGH>;
+            itopall,trip-millicelsius = <80000>;
+            itopall,release-millicelsius = <75000>;
+            itopall,poll-interval-ms = <1000>;
+        };
+    };

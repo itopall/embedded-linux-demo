@@ -1,0 +1,12 @@
+/buildroot/
+/output/
+/build-host/
+__pycache__/
+.pytest_cache/
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+Module.symvers
+modules.order

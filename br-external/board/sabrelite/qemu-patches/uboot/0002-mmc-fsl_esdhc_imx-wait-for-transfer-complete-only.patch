@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ilker Topal <itopall@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 09:03:39 +0000
+Subject: [PATCH] mmc: fsl_esdhc_imx: wait for transfer complete only
+
+For QEMU, not for upstream.
+
+The driver waits until both TC and DINT are set, because on uSDHC DINT
+means that the DMA is finished. QEMU's model follows the SDHCI standard
+instead, where DINT marks a buffer boundary and stays clear at the end of
+a transfer. U-Boot hangs on the first data command (CMD51).
+
+TC alone is what the SDHCI core in Linux waits for. Not tried on real
+hardware, so leave the patch out there.
+---
+ drivers/mmc/fsl_esdhc_imx.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/mmc/fsl_esdhc_imx.c b/drivers/mmc/fsl_esdhc_imx.c
+index 16d5b22..d8e6850 100644
+--- a/drivers/mmc/fsl_esdhc_imx.c
++++ b/drivers/mmc/fsl_esdhc_imx.c
+@@ -521,7 +521,8 @@ static int esdhc_send_cmd_common(struct fsl_esdhc_priv *priv, struct mmc *mmc,
+ 		if (IS_ENABLED(CONFIG_SYS_FSL_ESDHC_USE_PIO)) {
+ 			esdhc_pio_read_write(priv, data);
+ 		} else {
+-			flags = DATA_COMPLETE;
++			/* The emulated controller sets no IRQSTAT_DINT at the end */
++			flags = IRQSTAT_TC;
+ 			if (cmd->cmdidx == MMC_CMD_SEND_TUNING_BLOCK ||
+ 			    cmd->cmdidx == MMC_CMD_SEND_TUNING_BLOCK_HS200)
+ 				flags = IRQSTAT_BRR;

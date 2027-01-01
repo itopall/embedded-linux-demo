@@ -1,0 +1,17 @@
+config BR2_PACKAGE_THERMGUARDD
+	bool "thermguardd"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_8 # C++17 filesystem
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_MMU # mosquitto
+	depends on !BR2_STATIC_LIBS # mosquitto
+	depends on BR2_TOOLCHAIN_HAS_SYNC_4 # mosquitto
+	select BR2_PACKAGE_MOSQUITTO
+	help
+	  Reports the state of the thermal guard over MQTT.
+
+comment "thermguardd needs a toolchain w/ C++, threads, dynamic library, gcc >= 8"
+	depends on BR2_USE_MMU
+	depends on BR2_TOOLCHAIN_HAS_SYNC_4
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_GCC_AT_LEAST_8 || \
+		!BR2_TOOLCHAIN_HAS_THREADS || BR2_STATIC_LIBS

@@ -1,0 +1,3 @@
+# QEMU stops a DMA at a 512 KiB boundary and cannot continue it, so no
+# transfer may be longer than that (1024 blocks).
+CONFIG_SYS_MMC_MAX_BLK_COUNT=1024

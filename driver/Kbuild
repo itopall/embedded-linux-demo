@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-m += thermguard.o
+obj-$(if $(CONFIG_KUNIT),m) += thermguard-test.o
